@@ -2,5 +2,5 @@ k8sApiVersion: 1.37.0
 helmCharts:
   - repo: oci://ghcr.io/stefanprodan/charts
     name: podinfo
-    revision: 6.17.0
+    revision: 7.0.0
 manifests: []
