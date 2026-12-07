@@ -4,8 +4,8 @@ metadata:
   labels:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: podinfo
-    app.kubernetes.io/version: 6.17.0
-    helm.sh/chart: podinfo-6.17.0
+    app.kubernetes.io/version: 7.0.0
+    helm.sh/chart: podinfo-7.0.0
   name: podinfo
   namespace: podinfo
 spec:
@@ -41,8 +41,12 @@ spec:
             - name: PODINFO_UI_MESSAGE
               value: Written in TypeScript with cdk8s-gitops, deployed by Flux
             - name: PODINFO_UI_COLOR
-              value: "#34577c"
-          image: ghcr.io/stefanprodan/podinfo:6.17.0
+              value: "#1f4e8c"
+            - name: PODINFO_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          image: ghcr.io/stefanprodan/podinfo:7.0.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             exec:
@@ -97,6 +101,7 @@ spec:
         runAsUser: 65534
         seccompProfile:
           type: RuntimeDefault
+      serviceAccountName: default
       terminationGracePeriodSeconds: 30
       volumes:
         - emptyDir: {}
