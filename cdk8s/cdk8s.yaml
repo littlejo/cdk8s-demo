@@ -1,0 +1,6 @@
+language: typescript
+app: node lib/main.js
+output: ../cdk8s-dist
+importDirectory: src/imports
+imports:
+  - k8s@1.37.0

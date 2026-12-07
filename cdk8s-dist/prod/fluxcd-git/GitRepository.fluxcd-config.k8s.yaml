@@ -1,0 +1,17 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  name: fluxcd-config
+  namespace: flux-system
+spec:
+  interval: 1m0s
+  ref:
+    branch: main
+  secretRef:
+    name: git-credentials
+  sparseCheckout:
+    - cdk8s-dist/prod
+    - cdk8s-secrets/prod
+  url: https://github.com/littlejo/cdk8s-demo

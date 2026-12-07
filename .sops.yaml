@@ -1,0 +1,19 @@
+# The age recipients of the secrets (`mise sops`, `cdk8s-gitops secrets`): one public key per
+# person allowed to decrypt, and the key of the cluster for its Secrets (the private key is the
+# flux-system/sops-age Secret, never committed). After a change: `mise sops`, commit everything.
+# Post-quantum keys (age1pq1..., `age-keygen -pq`) only: a Secret is as weak as the weakest of
+# its recipients, and a classic key (age1..., ssh-ed25519) could be broken by a quantum computer,
+# what is encrypted for it today decrypted then.
+# Anchor names: letters, digits, '_' and '-' only.
+keys:
+  - &recipient_1 age1pq1kzpvznfvjyv6z8ldvcgdu66lapm5qjw4qmsx5x3r42zvf2maq633nm89wdvt9d5unsjlevywehz66mum2qhrqpwlzww7cg5cfzvxjj88tsy52tdeyf83cu93vzqzt9n4gtkg2avzjfrtdpf2kcz9c0quwe5yeyqmqk43dszfdsx2zzc2w0u84zr5e889js5f5zx2rqagjv3q289du2j2dk3f2n6jlfye3u8yqd5d9v62nu4tnsus4njrvlx5qq8kvvf2yadq3e6j2vugngmfxtl6hwfecpx8p8krd3gvsh2yysepxdt0qx4uqcun2475c7u7sk30uw4lwkf3yr239078f26ejsedxp57dmp8rc790c225c65fp8tq8xjyw30cxd327kjsvwe0qklfsa7k54vye644jgrrrs2kmxzuv9etez6vd6v07pjq9wtptfraxmzj5507c5ezcls8whu5f8vy5ls92zgkk62tlgkprv82dv6hx3ne6wvac3g5euksavk3zy8lyy5wswz4hsfeq9qswxdqzrnswt0dddn9kxx9sl9cyzn0t8r4rrrcpckwxpxgt9qghvy0yhxxk8gfrq2vu6rcnntejw55jkmjgwcde5y4v9euwwxpnj3jehqva6whqqck8dzukx4dyr0k27tarr8spur3lcznnm8xzkk48ggq6xs09nves66l4tuv7u5ykhshzh3cz2cwveml28hr5rlfgul9pygaf596x5h5u8vxq58nf7fhr8z9swtemdgkvcj4n5jty6xvkdrqlqtr3rky8m9hcjchnw0c6echg6hx2pft4jmpkr3h8hrupghyq5e5wqcaqa4kr5vw9j72zuyzep33te4l6fyc8eqs7fhz6gv69nkcx3kna4rft665xl39gyfk3m7jlrf98u68atjgxwdjk6quadajwdyn294qfslzrs4q3d40l9pcm4vck8tfp8td2w9gxu8lstrzfv4l73v2tmeyfmh9wwya3g0x02fnc76y22uffcxww53tkeacv794846dwkacymvs7ug96vqnvstcjux3dkag2lpc0pat69k5hsn2enje08yfrkc2z04zzs5z6c9thvvwg6yf007dww5gwdmplcp0nd9zpl7yun0fqve9l9lsfz56y8mg9qqfgqwyj7ueqcr604jznfxcgydsyylt8yhu963zu78qf0qsvresa6z0f3sqqpqj8t5d6n9gfa6dgc3d9agl79kcqznr7gh59wfzvna5f9pajpaamaxpwfkwzmxjvwyya29xkpq2cscupkkq83uka23c3etvkdjkkmmda0jhr5rylts2chs0jzvgjjntdrfq8v5smnnn0py6ffytgjj9fltethmjgzkvce7u3mfp0f4mnwe4e0c5m5lsvp3laja6qr2vvpecupwjshsnwf0hce6dvuc5c42rduu5q30fqx6r5gf7ys4rcny4pjnx6syxefvw429py4uljtywglsw6kn89kvudtynx45dv0nx9pqrj35we5y7yt87j94p2f232qls4cw7pvsrfdl233g0f5p25k0g9p8mvqkk66qppgxmku2wh3w0dvpup99fpcnxej4s3r54dlw8p937f23mvj644mmh4qc9xw82yac93wxwqrmxjj6ukx9cq773jht4vpqscrasp33vz4qqs402ev3atrx2lxxffrcasx6ehvwv5wjlx9veq3fkps3xy3uzklwgejpunp2r3qjwmkxn5ptn2wt82pjysma34q6mxu6dd0twjsczfqekc30cxjx00pk2msmvdhdt3lhapw84yrem8gc48t8q9e0xf7syula42ldqt5qu2glce4dveuev0ezknf3g7jj7tk2uw0uvxqffc8wvh2vp4azw9r67wdm9n3k3762wdgv2rdhn7dk9qd3wpx6lsakwgu2qgk8gcvn
+creation_rules:
+  # the Secrets the Flux of each cluster applies, only their values encrypted: one rule per
+  # cluster, its key added to it (- &fluxcd_<cluster> age1pq1...), else its Flux cannot decrypt
+  # them; and no other cluster can
+  - path_regex: cdk8s-secrets/prod/.*\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: [*recipient_1]
+  # the cdk8s code of the secrets, encrypted as a whole: humans only
+  - path_regex: cdk8s/secrets/.*\.sops$
+    age: [*recipient_1]

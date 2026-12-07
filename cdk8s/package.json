@@ -1,0 +1,32 @@
+{
+  "name": "cdk8s-demo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "synth": "npm run build && cdk8s-gitops synth",
+    "vendor": "cdk8s-gitops vendor && prettier --write --log-level warn src/config-vendor.ts",
+    "update-imports": "cdk8s-gitops update-imports && cdk8s import --check-upgrade=false",
+    "new": "cdk8s-gitops new",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@vates/cdk8s-gitops": "^0.17.0",
+    "cdk8s": "^2.70.114",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "cdk8s-cli": "^2.207.67",
+    "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.13.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.9.10",
+    "ts-jest": "^29.4.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.0"
+  }
+}

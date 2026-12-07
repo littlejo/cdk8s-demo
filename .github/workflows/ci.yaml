@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+
+# the job token reads only: the automerge merges with the token of the bot
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # the tools at the versions pinned in mise.toml
+      - uses: jdx/mise-action@v5
+
+      - run: mise run install
+      # every step of ciSteps, each in a group of the log, all run even after a failure
+      - run: mise run ci
+
+  # A PR of Renovate that changes nothing deployed (cdk8s-dist/, cdk8s-secrets/) nor the CI,
+  # Renovate or sops configuration, of its commits only: merged once the checks passed
+  # (cdk8s-gitops-automerge), then Renovate run again: it rebases the other PRs, merged in
+  # turn. The bot token can merge: no action of the PR but the checkout,
+  # no install script, only cdk8s-gitops-automerge sees it.
+  automerge:
+    needs: check
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # the node of the runner image (no mise-action)
+      - name: install @vates/cdk8s-gitops
+        working-directory: cdk8s
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: merge if it deploys nothing
+        working-directory: cdk8s
+        env:
+          AUTOMERGE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: >-
+          npx --no-install cdk8s-gitops-automerge
+          --api-url "${{ github.api_url }}"
+          --repository "${{ github.repository }}"
+          --pr "${{ github.event.pull_request.number }}"
+          --sha "${{ github.event.pull_request.head.sha }}"
+          --author "littlejo"
+          --author-email "joseph.ligier@vates.tech"
+          --platform github
+          --dispatch renovate.yaml

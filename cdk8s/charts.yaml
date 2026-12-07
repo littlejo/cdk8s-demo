@@ -1,0 +1,3 @@
+k8sApiVersion: 1.37.0
+helmCharts: []
+manifests: []
