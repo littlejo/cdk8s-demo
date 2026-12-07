@@ -10,6 +10,12 @@ on:
   schedule:
     - cron: "0 5 * * 1" # Monday morning (renovate.json: "before 9am on monday", UTC)
   workflow_dispatch:
+    inputs:
+      logLevel:
+        description: "Log level of Renovate (debug: why it does what it does)"
+        type: choice
+        options: [info, debug]
+        default: info
 
 permissions:
   contents: read
@@ -41,4 +47,5 @@ jobs:
           RENOVATE_REQUIRE_CONFIG: "required"
           # the only commands renovate.json may run (postUpgradeTasks of the preset)
           RENOVATE_ALLOWED_COMMANDS: '["^mise trust$", "^mise run install$", "^mise run regenerate$"]'
-          LOG_LEVEL: info
+          # the input of a manual run, else (the schedule) info
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
