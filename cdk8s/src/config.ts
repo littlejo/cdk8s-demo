@@ -3,6 +3,7 @@ import { EnvironmentName } from "./environments";
 
 // The namespace of each app (`mise new <name>` adds its own), created by the namespaces app
 export const NAMESPACES = {
+  podinfo: "podinfo",
   fluxcd: "flux-system"
 };
 

@@ -9,6 +9,7 @@ import {
 import { Namespaces } from "./charts/namespaces";
 import { NAMESPACES } from "./config";
 import { DIST_DIR, distDir, Environment, EnvironmentName, ENVIRONMENTS } from "./environments";
+import { Podinfo } from "./charts/podinfo";
 
 interface AppDefinition {
   // Output directory, in cdk8s-dist/<environment>/
@@ -29,6 +30,7 @@ interface AppDefinition {
 
 // The apps: `mise new <name>` adds one first
 const APPS: AppDefinition[] = [
+  { dir: "podinfo", name: "podinfo", build: (app, name) => new Podinfo(app, name) },
   {
     dir: "namespaces",
     name: "ns",
